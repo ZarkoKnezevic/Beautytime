@@ -1,4 +1,5 @@
 import { DataContextProvider } from '@/components/DataContext';
+import PageHydrated from '@/components/PageHydrated';
 import type { StoryblokLink } from '@/types';
 
 interface ICoreLayoutProps {
@@ -8,8 +9,13 @@ interface ICoreLayoutProps {
 
 /**
  * Per-page wrapper that exposes the story's resolved link tree to client
- * components via DataContext.
+ * components via DataContext, and tells Reveal when the page has hydrated.
  */
 export default function CoreLayout({ children, allResolvedLinks = [] }: ICoreLayoutProps) {
-  return <DataContextProvider allResolvedLinks={allResolvedLinks}>{children}</DataContextProvider>;
+  return (
+    <DataContextProvider allResolvedLinks={allResolvedLinks}>
+      {children}
+      <PageHydrated />
+    </DataContextProvider>
+  );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { isPageHydrated, PAGE_HYDRATED_EVENT } from '@/components/PageHydrated';
 
 /**
  * Scroll/entrance animation driver, ported from the prototype
@@ -12,6 +13,10 @@ import { usePathname } from 'next/navigation';
  * Client-navigation safe: the page is an async server component whose content
  * streams in AFTER this effect runs, so a MutationObserver registers reveal
  * targets (and re-resolves the gallery/parallax nodes) as they arrive.
+ *
+ * On first load the page segment hydrates after this component (it sits in the
+ * `loading.tsx` Suspense boundary), so nothing is touched until PageHydrated
+ * reports in; pages without it (404, error) start after a short fallback.
  *
  * Scroll work is coalesced into one animation frame per scroll/resize event
  * and split into a read phase (layout queries) and a write phase (style
@@ -146,15 +151,26 @@ export default function Reveal() {
       });
     };
     const onScroll = () => schedule(update);
+    let ready = isPageHydrated();
     const rescan = () => {
+      if (!ready) return;
       scan();
       update();
     };
     const onMutation = () => schedule(rescan);
+    const begin = () => {
+      ready = true;
+      rescan();
+    };
 
     rescan();
     // Fallback for content that streams in after this effect runs.
     const t1 = window.setTimeout(rescan, 400);
+    let t2 = 0;
+    if (!ready) {
+      window.addEventListener(PAGE_HYDRATED_EVENT, begin, { once: true });
+      t2 = window.setTimeout(begin, 1500);
+    }
 
     const mo = new MutationObserver(onMutation);
     mo.observe(document.body, { childList: true, subtree: true });
@@ -164,6 +180,8 @@ export default function Reveal() {
 
     return () => {
       window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.removeEventListener(PAGE_HYDRATED_EVENT, begin);
       if (frame) window.cancelAnimationFrame(frame);
       mo.disconnect();
       io?.disconnect();

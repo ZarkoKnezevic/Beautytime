@@ -1895,6 +1895,10 @@ body.mm-lock {
     padding-top: 72px !important;
     padding-bottom: 72px !important;
   }
+  /* Stacked: the image always leads, whichever side it sits on at desktop. */
+  .cat .cat-img {
+    order: -1;
+  }
   .st-notes {
     grid-template-columns: 1fr;
     gap: 22px;

@@ -92,7 +92,7 @@ export default function ServiceCategory({ blok }: { blok: StoryblokBlok }) {
   const id = asText(blok.anchor) || slugify(titleLines.join(' '));
 
   const imageBlock = (
-    <div style={{ gridColumn: imageCol }}>
+    <div className="cat-img" style={{ gridColumn: imageCol }}>
       <CategoryImage img={image} clip={clip} />
     </div>
   );

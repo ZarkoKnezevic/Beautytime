@@ -4,6 +4,7 @@ import { StoryblokStory } from '@storyblok/react/rsc';
 import { fetchStories, fetchStory, fetchStoryMetadata } from '@/lib/storyblok';
 import { setRequestLocale } from '@/lib/locale';
 import CoreLayout from '@/components/CoreLayout';
+import ServicesJsonLd from '@/components/seo/ServicesJsonLd';
 import { env, localizeHref, storyPath, logger, type Locale } from '@/utils';
 import { STORYBLOK_CONFIG } from '@/constants';
 
@@ -93,6 +94,7 @@ export default async function StoryPage({ locale, slug }: { locale: Locale; slug
   return (
     <CoreLayout allResolvedLinks={links}>
       <StoryblokStory story={story} />
+      <ServicesJsonLd story={story} locale={locale} />
     </CoreLayout>
   );
 }

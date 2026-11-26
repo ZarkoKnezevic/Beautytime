@@ -122,8 +122,10 @@ export default function Hero({ blok }: HeroProps) {
                 fill
                 priority
                 fetchPriority="high"
-                quality={80}
-                sizes="(max-width: 760px) 100vw, (max-width: 1440px) 42vw, 600px"
+                quality={90}
+                // The square photo covers a taller box, so it renders wider
+                // than the box: 4:5 on phones (125vw), 660px tall on desktop.
+                sizes="(max-width: 760px) 125vw, 660px"
                 className="object-cover"
                 style={{ objectPosition: 'center top', transitionDelay: '.7s' }}
               />

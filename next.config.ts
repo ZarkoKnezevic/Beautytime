@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
     // Serve images via Storyblok's image CDN (resize + quality) instead of
     // Next's optimizer, to avoid double compression.
     loaderFile: './src/lib/storyblokImageLoader.ts',
-    qualities: [75, 80],
+    qualities: [75, 80, 90],
   },
   reactStrictMode: true,
   poweredByHeader: false,

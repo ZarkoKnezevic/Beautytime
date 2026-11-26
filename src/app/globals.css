@@ -1083,6 +1083,12 @@ body.mm-lock {
     transition: none !important;
   }
 }
+/* Below 1000px the stamp would sit on top of the voucher text. */
+@media (max-width: 999px) {
+  .ps-stamp {
+    display: none;
+  }
+}
 
 /* Responsive helpers (shared across pages) */
 @media (max-width: 760px) {

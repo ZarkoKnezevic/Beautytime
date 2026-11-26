@@ -22,6 +22,13 @@
 }
 
 @layer base {
+  /* The page never scrolls sideways: off-canvas pieces (the parked mobile
+     menu, decorative glows) must not let a phone pan the content left/right.
+     `clip` (unlike `hidden`) keeps `position: sticky` working. */
+  html,
+  body {
+    overflow-x: clip;
+  }
   body {
     margin: 0;
     background: var(--bg);
@@ -813,9 +820,9 @@ body.mm-lock {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 420px;
-  height: 420px;
-  margin: -210px 0 0 -210px;
+  width: min(420px, 100%);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(circle, rgba(220, 195, 148, 0.55), rgba(220, 195, 148, 0) 68%);
   pointer-events: none;
@@ -1898,6 +1905,25 @@ body.mm-lock {
   /* Stacked: the image always leads, whichever side it sits on at desktop. */
   .cat .cat-img {
     order: -1;
+  }
+  /* A price that does not fit beside its label (four-step hair prices) drops
+     to its own right-aligned line instead of pushing the row off-screen. */
+  .row {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .row > span:not(.pr) {
+    flex: 1 1 0;
+    min-width: min-content;
+  }
+  .row .pr {
+    margin-left: auto;
+    max-width: 100%;
+    white-space: normal;
+    text-align: right;
+  }
+  .row.sale .pr {
+    white-space: nowrap;
   }
   .st-notes {
     grid-template-columns: 1fr;

@@ -17,11 +17,19 @@ function tokenFor(version: ContentVersion): string {
  * API answers with a redirect and its CDN may serve stale content. It is
  * cached under the same tag as the stories, so a publish webhook refreshes
  * both together.
+ *
+ * Vercel's Data Cache outlives a deployment and this request's URL would
+ * otherwise never change, so a new deployment (publishing triggers one) and
+ * every later re-render would keep reading the first, outdated `cv` — and with
+ * it outdated stories. The deployment id makes the cache entry per deployment.
  */
 async function getCacheVersion(version: ContentVersion): Promise<string | null> {
   if (version !== 'published') return null;
   try {
-    const url = `${env.storyblok.apiGate}/spaces/me?token=${tokenFor(version)}`;
+    const deployment = process.env.VERCEL_DEPLOYMENT_ID;
+    const url = `${env.storyblok.apiGate}/spaces/me?token=${tokenFor(version)}${
+      deployment ? `&deployment=${deployment}` : ''
+    }`;
     const { data } = await fetcher(url, { method: 'GET', ...getNextCachingParams(version) });
     const cv = (data as { space?: { version?: number } })?.space?.version;
     return cv ? String(cv) : null;
